@@ -101,6 +101,10 @@ namespace unlockfps_nc
                 CBFullscreen.Text = L10n.T("Fullscreen", "全屏");
                 CBCustomRes.Text = L10n.T("Custom Resolution", "自定义分辨率");
                 CBUseMobileUI.Text = L10n.T("Use Mobile UI", "使用移动端界面");
+                CBFpsClamp.Text = L10n.T("Hide Unlocked Frame Rate", "隐藏解锁后的帧率");
+                ToolTipSettings.SetToolTip(CBFpsClamp, L10n.T(
+                    $"The game is told 60/45/30 fps while the unlocked frame rate still applies{Environment.NewLine}Turn this off to test how detection behaves without it",
+                    $"游戏内仍显示 60/45/30 fps，但解锁后的帧率照常生效{Environment.NewLine}关闭此项可测试没有该伪装时的检测表现"));
                 LabelCustomRes.Text = L10n.T("Resolution:", "分辨率:");
                 LabelWindowMode.Text = L10n.T("Fullscreen Mode:", "全屏模式:");
                 UpdateComboItemsPreserveSelection(ComboFullscreenMode, new[]
