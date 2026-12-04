@@ -14,9 +14,11 @@ build_script:
 
     Copy-Item -Path "C:\projects\genshin-fps-unlock\UnlockerStub\unlockfps_nc\Resources\UnlockerStub.dll" -Destination "C:\projects\genshin-fps-unlock\unlockfps_nc\Resources\UnlockerStub.dll" -Force
 
-    dotnet publish unlockfps_nc\unlockfps_nc.csproj -c ReleaseMin -r win-x64 -f net8.0-windows --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false
+    # 必须用 Release 而不是 ReleaseMin：SDK 会把配置名当编译符号（/define:RELEASEMIN），
+# 而代码里 `#if !RELEASEMIN` 包住的是 DLL 注入器与 DLLs 设置页 —— ReleaseMin 构建会静默丢掉注入功能。
+dotnet publish unlockfps_nc\unlockfps_nc.csproj -c Release -r win-x64 -f net8.0-windows --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false -p:DebugType=none
 artifacts:
-- path: unlockfps_nc\bin\ReleaseMin\net8.0-windows\win-x64\publish\**\*.exe
+- path: unlockfps_nc\bin\Release\net8.0-windows\win-x64\publish\**\*.exe
 deploy:
 - provider: Webhook
   url: https://app.signpath.io/API/v1/9aaa881d-b8d0-4e48-800c-53215f1c8198/Integrations/AppVeyor?ProjectSlug=genshin-fps-unlock&SigningPolicySlug=release-signing
