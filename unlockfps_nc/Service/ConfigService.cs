@@ -19,6 +19,7 @@ namespace unlockfps_nc.Service
         {
             Load();
             Sanitize();
+            L10n.SetLanguage(Config.Language);
         }
 
         private void Load()
@@ -43,6 +44,7 @@ namespace unlockfps_nc.Service
             Config.CustomResX = Math.Clamp(Config.CustomResX, 200, 7680);
             Config.CustomResY = Math.Clamp(Config.CustomResY, 200, 4320);
             Config.MonitorNum = Math.Clamp(Config.MonitorNum, 1, 100);
+            Config.Language = L10n.Normalize(Config.Language);
         }
 
         private string GetFullPath()

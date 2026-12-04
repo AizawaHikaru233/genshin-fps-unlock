@@ -33,12 +33,12 @@ namespace unlockfps_nc.Service
         public bool StartGame()
         {
             if (!File.Exists(_config.GamePath)) {
-                MessageBox.Show(@"Game path is invalid.", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(L10n.T("Game path is invalid.", "游戏路径无效。"), L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
             if (IsGameRunning()) {
-                MessageBox.Show(@"An instance of the game is already running.", @"Error", MessageBoxButtons.OK,
+                MessageBox.Show(L10n.T("An instance of the game is already running.", "游戏已在运行中。"), L10n.T("Error", "错误"), MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
                 return false;
             }
@@ -55,7 +55,7 @@ namespace unlockfps_nc.Service
                     key.SetValue("WINDOWS_HDR_ON_h3132281285", 1);
                 }
                 catch(Exception e) {
-                    MessageBox.Show($@"Failed to enable HDR: {e.Message}", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(L10n.T($"Failed to enable HDR: {e.Message}", $"启用 HDR 失败: {e.Message}"), L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
 
@@ -65,15 +65,17 @@ namespace unlockfps_nc.Service
 
             if (!Native.CreateProcess(_config.GamePath, BuildCommandLine(), IntPtr.Zero, IntPtr.Zero, false, creationFlag, IntPtr.Zero, gameFolder, ref si, out var pi)) {
                 MessageBox.Show(
-                    $@"CreateProcess failed ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}",
-                    @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    L10n.T($"CreateProcess failed ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}",
+                           $"创建游戏进程失败 ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}"),
+                    L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
             if (!ProcessUtils.InjectDlls(pi.hProcess, _config.DllList)) {
                 MessageBox.Show(
-                    $@"Dll Injection failed ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}",
-                    @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    L10n.T($"Dll Injection failed ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}",
+                           $"DLL 注入失败 ({Marshal.GetLastWin32Error()}){Environment.NewLine} {Marshal.GetLastPInvokeErrorMessage()}"),
+                    L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             if (_config.SuspendLoad)

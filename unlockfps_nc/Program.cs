@@ -36,7 +36,10 @@ namespace unlockfps_nc
         {
             if (File.Exists("YuanShen.exe") || File.Exists("GenshinImpact.exe"))
             {
-                MessageBox.Show(@"Do not place the unlocker in the game folder.", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    L10n.T("Do not place the unlocker in the game folder.", "请不要将解锁器放在游戏目录中。"),
+                    L10n.T("Error", "错误"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

@@ -27,6 +27,20 @@ namespace unlockfps_nc
             InitializeComponent();
             _configService = configService;
             _config = _configService.Config;
+            ApplyLocalization();
+        }
+
+        private void ApplyLocalization()
+        {
+            Text = L10n.T("Setup", "路径设置");
+            LabelSelect.Text = L10n.T("Select", "选择");
+            LabelHint.Text = L10n.T(
+                $"If your game is not listed above, you can either:{Environment.NewLine}1. Open the game now and the unlocker will try to find it's location{Environment.NewLine}2. Use the browse button below",
+                $"如果上方未列出你的游戏，你可以：{Environment.NewLine}1. 现在启动游戏，解锁器将自动检测游戏路径{Environment.NewLine}2. 点击下方的浏览按钮手动选择");
+            BtnBrowse.Text = L10n.T("Browse", "浏览");
+            BtnConfirm.Text = L10n.T("Confirm", "确认");
+            BrowseDialog.Filter = L10n.T("Executable Files (*.exe)|YuanShen.exe;GenshinImpact.exe", "可执行文件 (*.exe)|YuanShen.exe;GenshinImpact.exe");
+            BrowseDialog.Title = L10n.T("Select YuanShen.exe or GenshinImpact.exe", "选择 YuanShen.exe 或 GenshinImpact.exe");
         }
 
         private void SetupForm_Load(object sender, EventArgs e)
@@ -34,8 +48,8 @@ namespace unlockfps_nc
             _cts = new();
             Task.Run(PollProcess, _cts.Token);
 
-            LabelCurrentPath.Text = $@"Current Path: {_config.GamePath}";
-            LabelResult.Text = @"Searching...";
+            LabelCurrentPath.Text = L10n.T($"Current Path: {_config.GamePath}", $"当前路径: {_config.GamePath}");
+            LabelResult.Text = L10n.T("Searching...", "正在搜索...");
             LabelResult.ForeColor = Color.Orange;
             Task.Run(SearchGamePath, _cts.Token);
         }
@@ -91,12 +105,17 @@ namespace unlockfps_nc
 
                 if (string.IsNullOrEmpty(processPath))
                 {
-                    MessageBox.Show(@$"Failed to find process path{Environment.NewLine}Please use ""Browse"" instead", @"Error",
+                    MessageBox.Show(
+                        L10n.T($"Failed to find process path{Environment.NewLine}Please use \"Browse\" instead",
+                               $"无法获取进程路径{Environment.NewLine}请点击“浏览”手动选择"),
+                        L10n.T("Error", "错误"),
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                MessageBox.Show($@"Game Found!{Environment.NewLine}{processPath}", @"Success", MessageBoxButtons.OK,
+                MessageBox.Show(
+                    L10n.T($"Game Found!{Environment.NewLine}{processPath}", $"已找到游戏！{Environment.NewLine}{processPath}"),
+                    L10n.T("Success", "成功"), MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
                 _config.GamePath = processPath;
@@ -128,7 +147,9 @@ namespace unlockfps_nc
             Invoke(() =>
             {
                 LabelResult.ForeColor = gamePaths.Count > 0 ? Color.Green : Color.Red;
-                LabelResult.Text = $@"Found {gamePaths.Count} installation of the game";
+                LabelResult.Text = L10n.T(
+                    $"Found {gamePaths.Count} installation of the game",
+                    $"共找到 {gamePaths.Count} 个游戏安装路径");
                 ComboResult.Items.AddRange(gamePaths.ToArray());
                 if (gamePaths.Count > 0)
                     ComboResult.SelectedIndex = 0;
@@ -147,15 +168,17 @@ namespace unlockfps_nc
             if (fileName != "GenshinImpact" && fileName != "YuanShen")
             {
                 MessageBox.Show(
-                    $@"Please select the game exe{Environment.NewLine}GenshinImpact.exe or YuanShen.exe",
-                    @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    L10n.T($"Please select the game exe{Environment.NewLine}GenshinImpact.exe or YuanShen.exe",
+                           $"请选择游戏主程序{Environment.NewLine}GenshinImpact.exe 或 YuanShen.exe"),
+                    L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             var dataDir = Path.Combine(directory, $"{fileName}_Data");
             if (!Directory.Exists(dataDir))
             {
-                MessageBox.Show(@"That's not the right place", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(L10n.T("That's not the right place", "所选目录不是有效的游戏目录"),
+                    L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

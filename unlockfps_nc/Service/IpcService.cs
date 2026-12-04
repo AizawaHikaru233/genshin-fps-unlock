@@ -40,7 +40,7 @@ namespace unlockfps_nc.Service
             _sharedMemory ??= MemoryMappedFile.CreateOrOpen(@"Global\2DE95FDC-6AB7-4593-BFE6-760DD4AB422B", 4096, MemoryMappedFileAccess.ReadWrite);
             _sharedMemoryAccessor ??= _sharedMemory.CreateViewAccessor();
             if (_sharedMemoryAccessor == null) {
-                MessageBox.Show(@"Failed to create shared memory.", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(L10n.T("Failed to create shared memory.", "创建共享内存失败。"), L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
@@ -56,8 +56,10 @@ namespace unlockfps_nc.Service
             _stubModule = Native.LoadLibrary(_stubPath);
             if (_stubModule == IntPtr.Zero)
             {
-                string errorMessage = $@"Failed to load stub module: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}";
-                MessageBox.Show(errorMessage, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string errorMessage = L10n.T(
+                    $"Failed to load stub module: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}",
+                    $"加载 stub 模块失败: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}");
+                MessageBox.Show(errorMessage, L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
@@ -68,15 +70,19 @@ namespace unlockfps_nc.Service
             _wndHook = Native.SetWindowsHookEx(3, stubWndProc, _stubModule, threadId);
             if (_wndHook == IntPtr.Zero)
             {
-                string errorMessage = $@"Failed to set window hook: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}";
-                MessageBox.Show(errorMessage, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string errorMessage = L10n.T(
+                    $"Failed to set window hook: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}",
+                    $"设置窗口钩子失败: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}");
+                MessageBox.Show(errorMessage, L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
             if (!Native.PostThreadMessage(threadId, 0, IntPtr.Zero, IntPtr.Zero))
             {
-                string errorMessage = $@"Failed to post thread message: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}";
-                MessageBox.Show(errorMessage, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string errorMessage = L10n.T(
+                    $"Failed to post thread message: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}",
+                    $"发送线程消息失败: {Marshal.GetLastWin32Error()}{Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}");
+                MessageBox.Show(errorMessage, L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
@@ -91,7 +97,7 @@ namespace unlockfps_nc.Service
                     return false;
 
                 if (retryCount >= 20) {
-                    MessageBox.Show(@"Failed to start the unlocker.", @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(L10n.T("Failed to start the unlocker.", "启动解锁器失败。"), L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
 

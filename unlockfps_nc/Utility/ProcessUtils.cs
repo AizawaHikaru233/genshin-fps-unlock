@@ -6,6 +6,7 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using unlockfps_nc.Service;
 
 namespace unlockfps_nc.Utility
 {
@@ -187,8 +188,10 @@ namespace unlockfps_nc.Utility
                 var errorCode = Marshal.GetLastWin32Error();
                 if (errorCode != 299)
                 {
-                    MessageBox.Show($@"EnumProcessModulesEx failed ({errorCode}){Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}"
-                        , @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(
+                        L10n.T($"EnumProcessModulesEx failed ({errorCode}){Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}",
+                               $"EnumProcessModulesEx 调用失败 ({errorCode}){Environment.NewLine}{Marshal.GetLastPInvokeErrorMessage()}"),
+                        L10n.T("Error", "错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return IntPtr.Zero;
                 }
             }

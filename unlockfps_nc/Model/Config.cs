@@ -34,6 +34,7 @@ namespace unlockfps_nc.Model
         public int MonitorNum { get; set; } = 1;
         public int Priority { get; set; } = 3;
         public string AdditionalCommandLine { get; set; } = "";
+        public string Language { get; set; } = "auto";
 
         public long LastVersionNotify { get; set; } = 0;
 
