@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -60,6 +60,26 @@ namespace unlockfps_nc
             _configService.Save();
         }
 
+        /// <summary>
+        /// 用户可能点完就关掉路径设置，后台任务此时再 Invoke 会抛 ObjectDisposedException /
+        /// InvalidOperationException（线程池线程上的未处理异常 = 直接闪退），这里统一兜住。
+        /// </summary>
+        private bool TryUi(Action action)
+        {
+            try {
+                if (IsDisposed || Disposing || !IsHandleCreated)
+                    return false;
+                Invoke(action);
+                return true;
+            }
+            catch (ObjectDisposedException) {
+                return false;
+            }
+            catch (InvalidOperationException) {
+                return false;
+            }
+        }
+
         private async Task PollProcess()
         {
             // System.Diagnostics.Process will throw access denied
@@ -100,7 +120,11 @@ namespace unlockfps_nc
                 if (windowHandle == IntPtr.Zero)
                     continue;
 
-                Native.TerminateProcess(processHandle, 0);
+                if (IsDisposed || Disposing)
+                    return;
+
+                // 只读路径，不动用户的游戏：以前这里会 TerminateProcess，
+                // 于是「游戏运行时打开路径设置」会直接把游戏杀掉（看起来就是游戏闪退）
                 Native.CloseHandle(processHandle);
 
                 if (string.IsNullOrEmpty(processPath))
@@ -119,7 +143,8 @@ namespace unlockfps_nc
                     MessageBoxIcon.Information);
 
                 _config.GamePath = processPath;
-                Invoke(Close);
+                TryUi(Close);
+                return;
             }
 
         }
@@ -144,7 +169,7 @@ namespace unlockfps_nc
                 gamePaths.Add(path.Replace('/', '\\'));
             }
 
-            Invoke(() =>
+            TryUi(() =>
             {
                 LabelResult.ForeColor = gamePaths.Count > 0 ? Color.Green : Color.Red;
                 LabelResult.Text = L10n.T(

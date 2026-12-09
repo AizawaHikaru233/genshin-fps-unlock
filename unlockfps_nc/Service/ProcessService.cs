@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -41,6 +41,12 @@ namespace unlockfps_nc.Service
                 MessageBox.Show(L10n.T("An instance of the game is already running.", "游戏已在运行中。"), L10n.T("Error", "错误"), MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
                 return false;
+            }
+
+            // 用户可能已经手动开着游戏（例如路径设置里自动检测到的那份）：
+            // 这时候不要再启动第二个实例，交给 UnlockerPoll 接管即可
+            if (IsGameProcessAlive()) {
+                return true;
             }
 
             if (_gameHandle != IntPtr.Zero) {
@@ -92,6 +98,24 @@ namespace unlockfps_nc.Service
         {
             _cts.Cancel();
             Native.CloseHandle(_gameHandle);
+        }
+
+        /// <summary>按进程名判断游戏是否已经在跑（国服 YuanShen / 国际服 GenshinImpact）</summary>
+        private static bool IsGameProcessAlive()
+        {
+            foreach (var name in new[] { "GenshinImpact", "YuanShen" }) {
+                try {
+                    foreach (var p in Process.GetProcessesByName(name)) {
+                        using (p) {
+                            return true;
+                        }
+                    }
+                }
+                catch {
+                    // 忽略，继续看下一个名字
+                }
+            }
+            return false;
         }
 
         private bool IsGameRunning()

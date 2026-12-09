@@ -31,9 +31,42 @@ namespace unlockfps_nc
             return $"{major}.{minor}.{build}";
         }
 
+        /// <summary>
+        /// 把未处理异常写进 crash.log。这作的「闪退」反馈此前什么都不留，没法定位；
+        /// 有了它至少能拿到异常类型和堆栈。
+        /// </summary>
+        private static void InstallCrashLogging()
+        {
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (_, e) => WriteCrashLog(e.Exception, "UI");
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => WriteCrashLog(e.ExceptionObject as Exception, "AppDomain");
+        }
+
+        private static void WriteCrashLog(Exception? ex, string source)
+        {
+            try {
+                string path;
+                try {
+                    path = Path.Combine(AppContext.BaseDirectory, "crash.log");
+                    using (new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { }
+                }
+                catch {
+                    path = Path.Combine(Path.GetTempPath(), "unlockfps_nc.crash.log");
+                }
+
+                var text = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {source} v{VersionText}{Environment.NewLine}{ex}";
+                File.AppendAllText(path, text + Environment.NewLine + Environment.NewLine);
+            }
+            catch {
+                // 记录本身失败时不能再抛
+            }
+        }
         [STAThread]
         static void Main()
         {
+            // 「闪退」类反馈里最需要的是留个现场
+            InstallCrashLogging();
+
             if (File.Exists("YuanShen.exe") || File.Exists("GenshinImpact.exe"))
             {
                 MessageBox.Show(
